@@ -3,6 +3,7 @@ import plotly.express as px
 
 from dash import Dash, html, dcc, Input, Output
 
+# Shared colors for dashboard
 DARK_BLUE = "#17324D"
 BLUE = "#2563EB"
 MEDIUM_BLUE = "#3B82F6"
@@ -25,11 +26,13 @@ AGE_COLORS = [
     PALE_BLUE
 ]
 
+# Values used by the reminder-sent dropdown filter.
 reminder_options = [
     {"label": "Sent", "value": 1},
     {"label": "Not Sent", "value": 0}
 ]
 
+# Get the unique values from the selected column to use as dropdown options.
 
 def create_dropdown_list(column):
 
@@ -81,6 +84,7 @@ def create_card(title, value):
         }
 
     )
+# Create a labeled dropdown for filtering dashboard appointments.
 
 def dropdown_componenet(var_label,var_id):
      html.Div([
@@ -101,6 +105,7 @@ def dropdown_componenet(var_label,var_id):
     
 app = Dash(__name__)
 
+# Set the browser tab title and define the dashboard's page layout.
 app.title = "Healthcare Analytics Dashboard"
 
 app.layout = html.Div(
@@ -238,6 +243,7 @@ app.layout = html.Div(
 def update_graphs(specialty, channel, reminder):
 
 
+    # Apply each selected filter 
     filtered_data = data
 
     if specialty is not None:
@@ -261,6 +267,7 @@ def update_graphs(specialty, channel, reminder):
 
     
 
+    # Calculate appointment totals and the no-show rate for the filtered rows.
     no_show_appointments = (
         filtered_data["no_show_flag"] == 1
     ).sum()
@@ -328,19 +335,19 @@ def update_graphs(specialty, channel, reminder):
 
         filtered_data["no_show_flag"]
 
-        .map({
-            0: "Attended",
-            1: "No-Show"
-        })
+    #     .map({
+    #         0: "Attended",
+    #         1: "No-Show"
+    #     })
 
-        .value_counts()
+    #     .value_counts()
 
-        .reindex(
-            ["Attended", "No-Show"],
-            fill_value=0
-        )
+    #     .reindex(
+    #         ["Attended", "No-Show"],
+    #         fill_value=0
+    #     )
 
-        .reset_index()
+    #     .reset_index()
 
     )
 
@@ -375,6 +382,7 @@ def update_graphs(specialty, channel, reminder):
     )
 
 
+    # Count appointments in each age group for the age distribution chart.
     age_data = (
 
         filtered_data.groupby("age_group", observed=True).size().reset_index(name="appointments")
@@ -404,6 +412,7 @@ def update_graphs(specialty, channel, reminder):
         textposition="inside"
     )
 
+    # Aggregate monthly appointment counts separately by attendance status.
     monthly_data = (
 
         filtered_data
